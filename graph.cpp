@@ -26,6 +26,14 @@ Graph::Graph(int V, bool isWeighted, bool useMatrix, bool isDirected) {
     }
 }
 
+// Constructor for when the number of vertices is not known at initialization
+Graph::Graph(bool isWeighted, bool isDirected) {
+    this->V = 0; 
+    this->isWeighted = isWeighted;
+    this->useMatrix = useMatrix;
+    this->isDirected = isDirected;
+}
+
 void Graph::addEdge(int u, int v, int weight) {
     if(useMatrix){
         adjMatrix[u][v]= weight;

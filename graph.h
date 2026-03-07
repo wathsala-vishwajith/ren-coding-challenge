@@ -22,6 +22,7 @@ class Graph {
 
         public:
             Graph(int V, bool isWeighted = false, bool useMatrix = false, bool isDirected = false);
+            Graph(bool isWeighted = false, bool isDirected = false);
             ~Graph();
             void addEdge(int u, int v, int weight = 1);
             void display();
