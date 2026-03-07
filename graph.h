@@ -1,0 +1,30 @@
+#ifndef GRAPH_H
+#define GRAPH_H
+
+#include <vector>
+#include <list>
+
+class Graph {
+    private:
+        int V; // Number of vertices
+        bool isWeighted; // Whether the graph is weighted
+        bool useMatrix; // Whether to use an adjacency matrix or adjacency list
+
+        //containers for all the representations 
+        
+        // adjacency list
+        std::vector<std::vector<int>> adjListUnweighted; // unweighted adjacency list
+        std::vector<std::vector<std::pair<int, int>>> adjListWeighted; // weighted adjacency list
+
+        // adjacency matrix
+        std::vector<std::vector<int>> adjMatrix; // adjacency matrix
+
+        public:
+            Graph(int V, bool isWeighted = false, bool useMatrix = false);
+            ~Graph();
+            void addEdge(int u, int v, int weight = 1);
+            void display();
+
+};
+
+#endif
