@@ -9,6 +9,7 @@ class Graph {
         int V; // Number of vertices
         bool isWeighted; // Whether the graph is weighted
         bool useMatrix; // Whether to use an adjacency matrix or adjacency list
+        bool isDirected; // Whether the graph is directed
 
         //containers for all the representations 
         
@@ -20,7 +21,7 @@ class Graph {
         std::vector<std::vector<int>> adjMatrix; // adjacency matrix
 
         public:
-            Graph(int V, bool isWeighted = false, bool useMatrix = false);
+            Graph(int V, bool isWeighted = false, bool useMatrix = false, bool isDirected = false);
             ~Graph();
             void addEdge(int u, int v, int weight = 1);
             void display();
