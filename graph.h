@@ -24,6 +24,9 @@ class Graph {
         std::vector<int> inDegree;
         std::vector<int> outDegree;
 
+        // DAG detection
+        bool dfsHasCycle(int u, std::vector<int>& color);
+
         public:
             Graph(int V, bool isWeighted = false, bool useMatrix = false, bool isDirected = false);
             Graph(bool isWeighted = false, bool isDirected = false);
@@ -33,6 +36,7 @@ class Graph {
             void displayStats();
             int getMaxInDegree();
             int getMaxOutDegree();
+            bool isDAG();
 
 };
 

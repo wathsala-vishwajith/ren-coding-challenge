@@ -131,28 +131,54 @@ void Graph::display() {
 }
 
 void Graph::displayStats() {
-        std::cout << "Max in-degree: " << getMaxInDegree() << std::endl;
-        std::cout << "Max out-degree: " << getMaxOutDegree() << std::endl;
-    }
+    std::cout << "Max in-degree: " << getMaxInDegree() << std::endl;
+    std::cout << "Max out-degree: " << getMaxOutDegree() << std::endl;
+    std::cout << "Is DAG: " << (isDAG() ? "true" : "false") << std::endl;
+}
 
-    // max in-degree
-    int Graph::getMaxInDegree() {
-        int maxInDegree = 0;
-        for(int i = 0; i < V; i++){
-            if(inDegree[i] > maxInDegree){
-                maxInDegree = inDegree[i];
-            }
+// max in-degree
+int Graph::getMaxInDegree() {
+    int maxInDegree = 0;
+    for(int i = 0; i < V; i++){
+        if(inDegree[i] > maxInDegree){
+            maxInDegree = inDegree[i];
         }
-        return maxInDegree;
     }
+    return maxInDegree;
+}
     
-    // max out-degree
-    int Graph::getMaxOutDegree() {
-        int maxOutDegree = 0;
-        for(int i = 0; i < V; i++){
-            if(outDegree[i] > maxOutDegree){
-                maxOutDegree = outDegree[i];
-            }
+// max out-degree
+int Graph::getMaxOutDegree() {
+    int maxOutDegree = 0;
+    for(int i = 0; i < V; i++){
+        if(outDegree[i] > maxOutDegree){
+            maxOutDegree = outDegree[i];
         }
-        return maxOutDegree;
     }
+    return maxOutDegree;
+}
+
+bool Graph::dfsHasCycle(int u, std::vector<int>& color) { //color is being passed by reference so that the changes are reflected in the caller
+    color[u] = 1; // mark the node as being explored
+    for(int v : adjListUnweighted[u]){
+        if(color[v] == 1){ // if the neighbor is being explored, then there is a cycle
+            return true;
+        }
+        if(color[v] == 0 && dfsHasCycle(v, color)){ // if the neighbor is not being explored, then recurse
+            return true;
+        }
+        // if the neighbor is not being explored, then continue 
+    }
+    color[u] = 2; // mark the node as fully explored
+    return false;
+}
+
+bool Graph::isDAG() {
+    std::vector<int> color(V, 0); 
+    for(int i = 0; i < V; i++){
+        if(color[i] == 0 && dfsHasCycle(i, color)){
+            return false;
+        }
+    }
+    return true;
+}
