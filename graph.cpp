@@ -30,9 +30,11 @@ Graph::Graph(int V, bool isWeighted, bool useMatrix, bool isDirected) {
 Graph::Graph(bool isWeighted, bool isDirected) {
     this->V = 0; 
     this->isWeighted = isWeighted;
-    this->useMatrix = useMatrix;
+    this->useMatrix = false;
     this->isDirected = isDirected;
 }
+
+Graph::~Graph() {}
 
 void Graph::addEdge(int u, int v, int weight) {
     if(useMatrix){
