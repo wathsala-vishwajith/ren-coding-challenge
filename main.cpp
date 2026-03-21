@@ -16,7 +16,7 @@ int main(int argc, char* argv[]) {
         return 1;
     }
 
-    Graph g(false, false); // Create an unweighted, undirected graph adjencency list by default
+    Graph g(false, true); // Create an unweighted, directed graph adjencency list by default
 
     std::string line;
     while(std::getline(file, line)) {
