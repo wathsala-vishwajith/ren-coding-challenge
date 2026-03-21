@@ -40,19 +40,29 @@ void Graph::addEdge(int u, int v, int weight) {
     if(useMatrix){
         adjMatrix[u][v]= weight;
         if(!isDirected){
-            adjMatrix[v][u] = weight; // for undirected graph, add the reverse edge
+            adjMatrix[v][u] = weight;
         }
     }else{
+        int maxVertex = std::max(u, v) + 1;
         if(isWeighted){
+            if(maxVertex > (int)adjListWeighted.size()){
+                adjListWeighted.resize(maxVertex);
+            }
             adjListWeighted[u].push_back({v, weight});
             if(!isDirected){
-                adjListWeighted[v].push_back({u, weight}); // for undirected graph, add the reverse edge
+                adjListWeighted[v].push_back({u, weight});
             }
         }else{
+            if(maxVertex > (int)adjListUnweighted.size()){
+                adjListUnweighted.resize(maxVertex);
+            }
             adjListUnweighted[u].push_back(v);
             if(!isDirected){
-                adjListUnweighted[v].push_back(u); // for undirected graph, add the reverse edge
+                adjListUnweighted[v].push_back(u);
             }
+        }
+        if(maxVertex > V){
+            V = maxVertex;
         }
     }
 }
