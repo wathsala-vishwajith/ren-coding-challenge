@@ -43,26 +43,30 @@ void Graph::addEdge(int u, int v, int weight) {
             adjMatrix[v][u] = weight;
         }
     }else{
-        int maxVertex = std::max(u, v) + 1;
+        int needed = std::max(u, v) + 1;
         if(isWeighted){
-            if(maxVertex > (int)adjListWeighted.size()){
-                adjListWeighted.resize(maxVertex);
+            if(needed > (int)adjListWeighted.size()){
+                size_t newCapacity = adjListWeighted.empty() ? 1 : adjListWeighted.size();
+                while((int)newCapacity < needed) newCapacity *= 2;
+                adjListWeighted.resize(newCapacity);
             }
             adjListWeighted[u].push_back({v, weight});
             if(!isDirected){
                 adjListWeighted[v].push_back({u, weight});
             }
         }else{
-            if(maxVertex > (int)adjListUnweighted.size()){
-                adjListUnweighted.resize(maxVertex);
+            if(needed > (int)adjListUnweighted.size()){
+                size_t newCapacity = adjListUnweighted.empty() ? 1 : adjListUnweighted.size();
+                while((int)newCapacity < needed) newCapacity *= 2;
+                adjListUnweighted.resize(newCapacity);
             }
             adjListUnweighted[u].push_back(v);
             if(!isDirected){
                 adjListUnweighted[v].push_back(u);
             }
         }
-        if(maxVertex > V){
-            V = maxVertex;
+        if(needed > V){
+            V = needed;
         }
     }
 }
