@@ -28,6 +28,6 @@ int main(int argc, char* argv[]) {
         }
     }
     std::cout << "Graph representation:" << std::endl;
-    g.display();
+    g.displayStats();
     return 0;
 }

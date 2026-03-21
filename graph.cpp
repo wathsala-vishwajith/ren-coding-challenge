@@ -50,9 +50,21 @@ void Graph::addEdge(int u, int v, int weight) {
                 while((int)newCapacity < needed) newCapacity *= 2;
                 adjListWeighted.resize(newCapacity);
             }
+
+            // resize in-degree and out-degree
+            if(needed > (int)inDegree.size()){
+                inDegree.resize(needed,0);
+                outDegree.resize(needed,0);
+            }
+            // increment in-degree and out-degree
+            inDegree[v]++;
+            outDegree[u]++;
+
             adjListWeighted[u].push_back({v, weight});
             if(!isDirected){
                 adjListWeighted[v].push_back({u, weight});
+                inDegree[u]++;
+                outDegree[v]++;
             }
         }else{
             if(needed > (int)adjListUnweighted.size()){
@@ -60,9 +72,20 @@ void Graph::addEdge(int u, int v, int weight) {
                 while((int)newCapacity < needed) newCapacity *= 2;
                 adjListUnweighted.resize(newCapacity);
             }
+            // resize in-degree and out-degree
+            if(needed > (int)inDegree.size()){
+                inDegree.resize(needed,0);
+                outDegree.resize(needed,0);
+            }
+            // increment in-degree and out-degree
+            inDegree[v]++;
+            outDegree[u]++;
+
             adjListUnweighted[u].push_back(v);
             if(!isDirected){
                 adjListUnweighted[v].push_back(u);
+                inDegree[u]++;
+                outDegree[v]++;
             }
         }
         if(needed > V){
@@ -106,3 +129,30 @@ void Graph::display() {
         }
     }
 }
+
+void Graph::displayStats() {
+        std::cout << "Max in-degree: " << getMaxInDegree() << std::endl;
+        std::cout << "Max out-degree: " << getMaxOutDegree() << std::endl;
+    }
+
+    // max in-degree
+    int Graph::getMaxInDegree() {
+        int maxInDegree = 0;
+        for(int i = 0; i < V; i++){
+            if(inDegree[i] > maxInDegree){
+                maxInDegree = inDegree[i];
+            }
+        }
+        return maxInDegree;
+    }
+    
+    // max out-degree
+    int Graph::getMaxOutDegree() {
+        int maxOutDegree = 0;
+        for(int i = 0; i < V; i++){
+            if(outDegree[i] > maxOutDegree){
+                maxOutDegree = outDegree[i];
+            }
+        }
+        return maxOutDegree;
+    }

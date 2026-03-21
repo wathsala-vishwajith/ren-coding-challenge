@@ -20,12 +20,19 @@ class Graph {
         // adjacency matrix
         std::vector<std::vector<int>> adjMatrix; // adjacency matrix
 
+        // in-degree and out-degree
+        std::vector<int> inDegree;
+        std::vector<int> outDegree;
+
         public:
             Graph(int V, bool isWeighted = false, bool useMatrix = false, bool isDirected = false);
             Graph(bool isWeighted = false, bool isDirected = false);
             ~Graph();
             void addEdge(int u, int v, int weight = 1);
             void display();
+            void displayStats();
+            int getMaxInDegree();
+            int getMaxOutDegree();
 
 };
 
