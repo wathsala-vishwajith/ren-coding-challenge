@@ -1,5 +1,6 @@
 #include "graph.h"
 #include <iostream>
+#include <iomanip>
 #include <climits>
 #include <algorithm>
 
@@ -145,11 +146,13 @@ void Graph::display() {
 }
 
 void Graph::displayStats() {
-    std::cout << "Max in-degree: " << getMaxInDegree() << std::endl;
-    std::cout << "Max out-degree: " << getMaxOutDegree() << std::endl;
-    std::cout << "Is DAG: " << (isDAG() ? "true" : "false") << std::endl;
-    std::cout << "PageRank max: " << pageRank(20, 0.85).first << std::endl;
-    std::cout << "PageRank min: " << pageRank(20, 0.85).second << std::endl;
+    auto [pr_max, pr_min] = pageRank(20, 0.85);
+    std::cout << "is_dag: "         << (isDAG() ? "true" : "false") << "\n";
+    std::cout << "max_in_degree: "  << getMaxInDegree()  << "\n";
+    std::cout << "max_out_degree: " << getMaxOutDegree() << "\n";
+    std::cout << std::fixed << std::setprecision(6);
+    std::cout << "pr_max: " << pr_max << "\n";
+    std::cout << "pr_min: " << pr_min << "\n";
 }
 
 // max in-degree
@@ -200,7 +203,7 @@ bool Graph::isDAG() {
 }
 
 std::pair<double, double> Graph::pageRank(int iterations, double d) {
-    // Step 1: collect only the real node IDs (those that appeared in at least one edge)
+    // collect only real node IDs (those that appeared in at least one edge)
     std::vector<int> nodes;
     for (int i = 0; i < (int)nodeExists.size(); i++)
         if (nodeExists[i]) nodes.push_back(i);
@@ -208,43 +211,47 @@ std::pair<double, double> Graph::pageRank(int iterations, double d) {
 
     if (N == 0) return {0.0, 0.0};
 
-    // Step 2: build compact index map  original_id → [0, N-1]
+    // build compact index map: original node ID → [0, N-1]
     std::vector<int> nodeIndex(V, -1);
     for (int idx = 0; idx < N; idx++)
         nodeIndex[nodes[idx]] = idx;
 
-    
-    std::vector<std::vector<double>> M(N, std::vector<double>(N, 0.0));
+    // cache out-degrees in compact space to avoid sparse lookups in the hot loop
+    std::vector<int> compactOutDeg(N);
+    for (int idx = 0; idx < N; idx++)
+        compactOutDeg[idx] = outDegree[nodes[idx]];
 
-    for (int idx = 0; idx < N; idx++) {
-        int u      = nodes[idx];
-        int outdeg = outDegree[u];
-
-        if (outdeg == 0) {
-            // dangling node: teleport to all nodes with equal probability
-            for (int j = 0; j < N; j++)
-                M[idx][j] = 1.0 / N;
-        } else {
-            for (int v : adjListUnweighted[u]) {
-                int j = nodeIndex[v];
-                if (j >= 0)
-                    M[idx][j] += 1.0 / outdeg;  // += handles duplicate edges safely
-            }
-        }
-    }
-
-    // Step 4: power iteration with ping-pong vectors
     std::vector<double> pr_old(N, 1.0 / N);
     std::vector<double> pr_new(N, 0.0);
 
     for (int iter = 0; iter < iterations; iter++) {
-        for (int j = 0; j < N; j++) {
-            double incoming = 0.0;
-            for (int i = 0; i < N; i++)
-                incoming += M[i][j] * pr_old[i];
-            pr_new[j] = (1.0 - d) / N + d * incoming; // (1.0 - d) / N is the teleportation probability, d * incoming is the contribution from the incoming nodes
+        std::fill(pr_new.begin(), pr_new.end(), 0.0);
+
+        // single pass to accumulate total rank held by dangling nodes (out-degree 0)
+        // avoids filling an entire matrix row per dangling node: O(D*N) → O(N)
+        double dangling_sum = 0.0;
+        for (int idx = 0; idx < N; idx++)
+            if (compactOutDeg[idx] == 0)
+                dangling_sum += pr_old[idx];
+
+        // base value every node receives: random teleport + re-injected dangling mass
+        double teleport = (1.0 - d) / N + d * dangling_sum / N;
+        for (int j = 0; j < N; j++)
+            pr_new[j] = teleport;
+
+        // sparse push: each node distributes its rank along its outgoing edges
+        // row-major traversal of the adjacency list — cache friendly, no dense matrix
+        for (int idx = 0; idx < N; idx++) {
+            if (compactOutDeg[idx] == 0) continue;
+            double contribution = d * pr_old[idx] / compactOutDeg[idx];
+            for (int v : adjListUnweighted[nodes[idx]]) {
+                int j = nodeIndex[v];
+                if (j >= 0)
+                    pr_new[j] += contribution;
+            }
         }
-        std::swap(pr_old, pr_new);  // O(1) swap; pr_old now holds the fresh ranks
+
+        std::swap(pr_old, pr_new);  // O(1) pointer swap; pr_old holds fresh ranks
     }
 
     double pr_max = *std::max_element(pr_old.begin(), pr_old.end());

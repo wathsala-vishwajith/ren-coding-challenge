@@ -1,4 +1,5 @@
 #include <iostream>
+#include <iomanip>
 #include <fstream>
 #include <sstream>
 #include "graph.h"
@@ -27,7 +28,6 @@ int main(int argc, char* argv[]) {
             g.addEdge(u, v);
         }
     }
-    std::cout << "Graph representation:" << std::endl;
     g.displayStats();
     return 0;
 }
