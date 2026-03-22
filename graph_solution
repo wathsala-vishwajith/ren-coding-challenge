@@ -1,0 +1,5 @@
+#!/bin/bash
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+BINARY="$SCRIPT_DIR/graph_solution_bin"
+if [ ! -f "$BINARY" ]; then make -C "$SCRIPT_DIR"; fi
+exec "$BINARY" "$@"
