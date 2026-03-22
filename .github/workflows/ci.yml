@@ -1,0 +1,72 @@
+name: Graph Solution Tests
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+    branches: ["**"]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install build dependencies
+        run: sudo apt-get install -y g++ make
+
+      - name: Build
+        run: make
+
+      - name: Make wrapper executable
+        run: chmod +x graph_solution
+
+      - name: Run test cases
+        run: |
+          PASS=0
+          FAIL=0
+
+          run_test() {
+            local input="$1"
+            local expected_file="$2"
+            local label="$3"
+
+            actual=$(./graph_solution "$input")
+            expected=$(cat "$expected_file")
+
+            # Normalize: strip trailing blank lines so whitespace-only
+            # differences in the expected files don't cause false failures
+            actual_norm=$(printf '%s' "$actual")
+            expected_norm=$(printf '%s' "$expected")
+
+            if [ "$actual_norm" = "$expected_norm" ]; then
+              echo "✓ PASS: $label"
+              PASS=$((PASS + 1))
+            else
+              echo "✗ FAIL: $label"
+              echo ""
+              echo "  Expected:"
+              echo "$expected_norm" | sed 's/^/    /'
+              echo ""
+              echo "  Actual:"
+              echo "$actual_norm" | sed 's/^/    /'
+              echo ""
+              echo "  Diff (expected vs actual):"
+              diff <(echo "$expected_norm") <(echo "$actual_norm") | sed 's/^/    /' || true
+              echo ""
+              FAIL=$((FAIL + 1))
+            fi
+          }
+
+          run_test test_cases/graph1.csv test_cases/graph1_output.txt "graph1"
+          run_test test_cases/graph2.csv test_cases/graph2_output.txt "graph2"
+          run_test test_cases/graph3.csv test_cases/graph3_output.txt "graph3"
+
+          echo ""
+          echo "Results: $PASS passed, $FAIL failed"
+
+          if [ "$FAIL" -gt 0 ]; then
+            exit 1
+          fi
