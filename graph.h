@@ -3,6 +3,8 @@
 
 #include <vector>
 #include <list>
+#include <utility>
+#include <algorithm> 
 
 class Graph {
     private:
@@ -27,6 +29,10 @@ class Graph {
         // DAG detection
         bool dfsHasCycle(int u, std::vector<int>& color);
 
+        // PageRank
+        std::vector<bool> nodeExists;  // nodeExists[i] = true if node i appeared in any addEdge call
+        //because since we resize the nodes with buffer we need to have the count of actual nodes.
+
         public:
             Graph(int V, bool isWeighted = false, bool useMatrix = false, bool isDirected = false);
             Graph(bool isWeighted = false, bool isDirected = false);
@@ -37,6 +43,7 @@ class Graph {
             int getMaxInDegree();
             int getMaxOutDegree();
             bool isDAG();
+            std::pair<double, double> pageRank(int iterations, double d);
 
 };
 
