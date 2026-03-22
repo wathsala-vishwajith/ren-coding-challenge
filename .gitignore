@@ -3,3 +3,6 @@ challenge.zip
 solutions/
 .
 a.out
+graph
+graph.o
+main.o

@@ -1,7 +1,7 @@
 CXX      = g++
 CXXFLAGS = -std=c++17 -Wall -Wextra -g
 
-TARGET  = graph
+TARGET  = graph_solution_bin
 SRCS    = main.cpp graph.cpp
 OBJS    = $(SRCS:.cpp=.o)
 
